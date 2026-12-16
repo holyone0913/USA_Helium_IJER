@@ -1,0 +1,16 @@
+output/
+private/
+**/external_predictors.csv
+**/wells.csv.gz
+**/samples_full.csv
+__pycache__/
+*.py[cod]
+.venv*/
+.env*
+*.ckpt
+*.pt
+*.pkl
+*.zip
+*.docx
+.DS_Store
+Thumbs.db
