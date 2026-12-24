@@ -1,3 +1,3 @@
-model,chosen,high,blocks
-RF,1005,895,30
-TabICLv2,1005,960,25
+case,split,pct,model,n,chosen,high,rate,recall,wells,hit_wells,blocks,hit_blocks
+C,pooled,10,RF,9115,912,815,0.893640350877193,0.32613045218087233,912,815,29,28
+C,pooled,10,TabICLv2,9115,912,857,0.9396929824561403,0.34293717486994796,912,857,32,30

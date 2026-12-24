@@ -58,6 +58,22 @@ Obtain the [exact upstream checkpoint](https://huggingface.co/jingang/TabICL/res
 
 ## 4. Replay outputs
 
-In either environment, omit `--split 1` to run all 50 partitions sequentially. Each output file in output/refit/MODEL/ contains the record ID, stored log prediction, replayed log prediction and absolute difference. Training never writes to predictions/. Compare deviations before interpreting differences. Use the archived predictions for the published comparison protocol. In both models, categories with fewer than 10 training rows become OTHER_RARE, except UNKNOWN, AMBIGUOUS and OUTSIDE if seen in training. Unseen categories are treated as rare.
+In either environment, omit `--split 1` to run all 50 partitions sequentially. Each partition file under output/refit/MODEL/CASE/DESIGN/ contains the record ID, stored log prediction, replayed log prediction and absolute difference. Training never writes to predictions/. Compare deviations before interpreting differences. Use the archived predictions for the published comparison protocol. In both models, categories with fewer than 10 training rows become OTHER_RARE, except UNKNOWN, AMBIGUOUS and OUTSIDE if seen in training. Unseen categories are treated as rare.
 
-Local smoke test: for surface_01 (2,379 held-out analyses), RF21 and RF20 exactly matched the saved vectors. Maximum absolute TabICLv2 deviation was 2.39e-7 log10 units or less. This is a one-partition implementation check, not a claim of exact replay on all hardware.
+## 5. Design and grid variants
+
+By default, the script uses well medians (C) and the 50 spatial holdouts. Even for C, first supply all 10,274 original external rows; the script selects the representative rows by ID and replaces the target with the well median. Specify --case A to replay record-level models. The M comparison reuses A predictions. For Table A2, --design random or spatial accepts cases A, B and C and --split 1 through 5. RF20 is only available for repeated holdouts. For example:
+
+```bash
+python src/refit.py RF --design spatial --case C --split 1 --external /outside/records.csv
+python src/refit.py RF --design random --case B --split 1 --external /outside/records.csv
+```
+
+For the exploratory map, also supply the nine external values for all valid centers keyed by grid_id instead of helium_record_id, in a separate file. The check is over the aligned, full-precision matrix in both cases. Do not reuse the well input rows for grid centers.
+
+```bash
+python src/refit.py TabICLv2 --design grid --external /outside/records.csv --grid-external /outside/grid.csv.gz --check-inputs
+python src/refit.py TabICLv2 --design grid --external /outside/records.csv --grid-external /outside/grid.csv.gz --checkpoint /outside/tabicl-regressor-v2-20260212.ckpt
+```
+
+The grid prediction uses all well medians for context. Query rows are permuted with NumPy default_rng(42), batched in groups of 8,192 and restored to their archived order. That batch size is distinct from the estimator batch_size. Outputs contain predictions and differences, never the restored input table. The package is self-contained for evaluation, not for exact model training or extraction from source grids.

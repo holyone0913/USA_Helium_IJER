@@ -1,0 +1,7 @@
+model,split,grid_km,region,wells,high_wells,sampled_cells,high_cells,National_selected,National_hits,National_selected_cells,National,National_coverage_pct,Hybrid_selected,Hybrid_hits,Hybrid_selected_cells,Hybrid,Hybrid_coverage_pct,Regional_selected,Regional_hits,Regional_selected_cells,Regional,Regional_coverage_pct,both,hybrid_only,national_only,missed_by_both,delta,gain_pct
+TabICLv2,pooled,100,US,9115,2499,263,108,912,857,32,30,27.777778,912,761,49,42,38.888889,912,622,68,47,43.518519,27,15,3,63,12,40.0
+TabICLv2,pooled,50,US,9115,2499,665,190,912,857,58,53,27.894737,912,761,92,68,35.789474,912,622,113,73,38.421053,47,21,6,116,15,28.301887
+TabICLv2,pooled,25,US,9115,2499,1542,352,912,857,110,103,29.261364,912,761,165,112,31.818182,912,622,202,116,32.954545,84,28,19,221,9,8.7378641
+RF,pooled,100,US,9115,2499,263,108,912,815,29,28,25.925926,912,710,52,41,37.962963,912,596,71,49,45.37037,26,15,2,65,13,46.428571
+RF,pooled,50,US,9115,2499,665,190,912,815,52,50,26.315789,912,710,94,70,36.842105,912,596,121,75,39.473684,47,23,3,117,20,40.0
+RF,pooled,25,US,9115,2499,1542,352,912,815,93,85,24.147727,912,710,156,110,31.25,912,596,197,106,30.113636,81,29,4,238,25,29.411765

@@ -57,36 +57,98 @@ def tabicl(x,tr,te,y,path):
     model.fit(x.iloc[tr].copy(),y.copy())
     return np.asarray(model.predict(x.iloc[te].copy(),output_type='mean'),dtype=np.float64)
 
+def grid_replay(w, args):
+    from external_inputs import complete
+    grid=read('grid/predictors_5km.csv.gz')
+    meta=dict(cfg['external_inputs'],key='grid_id',matrix_sha256=cfg['grid']['matrix_sha256'])
+    grid=complete(grid,args.grid_external,dict(cfg,external_inputs=meta))
+    if args.check_inputs:
+        print('Grid and observation inputs verified:',len(grid),len(w))
+        return
+    import torch
+    from tabicl import TabICLRegressor
+    assert torch.cuda.is_available()
+    torch.manual_seed(42)
+    np.random.seed(42)
+    ft=cfg['features']
+    tr=np.arange(len(w))
+    x=mapped(pd.concat([w[ft],grid[ft]],ignore_index=True),tr,ft,cfg['categorical'])
+    model=TabICLRegressor(model_path=args.checkpoint,**cfg['params'])
+    model.fit(x.iloc[tr].copy(),w[Y].to_numpy(copy=True))
+    ids=np.random.default_rng(cfg['grid']['permutation_seed']).permutation(len(grid))
+    size=cfg['grid']['query_batch']
+    pred=np.full(len(grid),np.nan)
+    for start in range(0,len(ids),size):
+        ix=ids[start:start+size]
+        pred[ix]=model.predict(x.iloc[ix+len(w)].copy(),output_type='mean')
+    assert np.isfinite(pred).all()
+    t=read('grid/estimates_5km.csv.gz').set_index('grid_id').loc[grid.grid_id,['predicted_log10']].copy()
+    t['refit']=pred
+    t['absolute_log_difference']=abs(t.predicted_log10-pred)
+    dest=ROOT/'output/refit'
+    dest.mkdir(parents=True,exist_ok=True)
+    t.to_csv(dest/'grid.csv',index=True)
+    print('Max abs deviation:',t.absolute_log_difference.max())
+
 def main():
+    if not __debug__:raise SystemExit('Run without -O.')
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model',choices=['RF','RF20','TabICLv2'])
-    parser.add_argument('--split',type=int,choices=range(1,51),metavar='1..50',help='default: all 50')
+    parser.add_argument('--design',choices=['holdout','random','spatial','grid'],default='holdout')
+    parser.add_argument('--case',choices=['A','B','C'],default='C')
+    parser.add_argument('--split',type=int)
     parser.add_argument('--checkpoint',type=Path)
-    parser.add_argument('--external',type=Path,required=True,
-                        help='Authorized local CSV with helium_record_id and the nine omitted inputs. See MODEL_REPLAY.md.')
-    parser.add_argument('--check-inputs',action='store_true',help='Verify the complete inputs without fitting or loading weights.')
+    parser.add_argument('--external',type=Path,required=True)
+    parser.add_argument('--grid-external',type=Path)
+    parser.add_argument('--check-inputs',action='store_true')
     args=parser.parse_args()
+    if args.design=='grid' and (args.case!='C' or args.model!='TabICLv2' or not args.grid_external or args.split is not None):
+        parser.error('Grid requires TabICLv2, C, --grid-external and no split.')
+    is_holdout=args.design=='holdout'
+    if is_holdout and args.case=='B':parser.error('No 50-holdout run for B.')
+    if not is_holdout and args.model=='RF20':parser.error('RF20 is a holdout control only.')
+    if args.split is not None and not 1<=args.split<=(50 if is_holdout else 5):
+        parser.error('Invalid split number.')
     from external_inputs import complete
     try:
         d=complete(read('data/samples.csv'),args.external,cfg)
     except (OSError,ValueError) as e:
         parser.error(str(e))
-    if args.check_inputs:
-        print('Input check passed:',len(d),'analyses,',len(cfg['features']),'predictors. No estimator run.')
+    if args.case=='C':
+        w=read('data/wells.csv')
+        d=d.set_index(I).loc[w[I]].reset_index()
+        d[Y]=w[Y]
+        d['mol']=w.mol
+        assert len(d)==d[A].nunique()==9337
+    if args.case=='B':
+        l=read('data/lineage.csv')
+        np.testing.assert_array_equal(d[I],l[I])
+        d=d[l.retained_record_id==d[I]].reset_index(drop=True)
+        assert len(d)==10262
+    if args.check_inputs and args.design!='grid':
+        print('Verified the complete external matrix; aligned',len(d),'rows for',args.case)
         return
-    if args.model=='TabICLv2':
+    if args.model=='TabICLv2' and not args.check_inputs:
         if not args.checkpoint or hashlib.sha256(args.checkpoint.read_bytes()).hexdigest()!=cfg['sha256']:
             parser.error('Provide the exact checkpoint specified in protocol.json')
-    test=read('data/test_blocks.csv').set_index(B).loc[d[B]]
-    saved=read('predictions/held_out.csv')
-    out=ROOT/'output'/'refit'/args.model
+    if args.design=='grid':return grid_replay(d,args)
+    if is_holdout:
+        mask=read('data/test_blocks.csv').set_index(B).loc[d[B]]
+        saved=read('predictions/held_out.csv' if args.case=='C' else 'predictions/record_holdouts.csv')
+        names=cfg['splits']
+    else:
+        saved=read(f'predictions/fivefold/oof_{args.case}_{args.design}.csv')
+        names=list(range(1,6))
+    out=ROOT/'output'/'refit'/args.model/args.case/args.design
     out.mkdir(parents=True,exist_ok=True)
-    for j,s in enumerate(cfg['splits'],1):
+    for j,s in enumerate(names,1):
         if args.split and args.split!=j:continue
-        tr,te=np.flatnonzero(test[s]==0),np.flatnonzero(test[s]==1)
-        for c in [A,B]:assert set(d.iloc[tr][c]).isdisjoint(d.iloc[te][c])
-        ref=saved.loc[saved.split==s,[I,args.model]].copy()
-        assert np.array_equal(d[I].iloc[te],ref[I])
+        test=mask[s].eq(1) if is_holdout else d[args.design+'_fold'].eq(s)
+        tr,te=np.flatnonzero(~test),np.flatnonzero(test)
+        for col in ([A] if args.design=='random' else [A,B]):
+            assert set(d.iloc[tr][col]).isdisjoint(d.iloc[te][col])
+        ref=saved.loc[saved['split' if is_holdout else 'fold']==s,[I,args.model]].copy()
+        np.testing.assert_array_equal(d[I].iloc[te],ref[I])
         ft=cfg['features'][:20] if args.model=='RF20' else cfg['features']
         x=mapped(d,tr,ft,cfg['categorical'])
         y=d[Y].iloc[tr].to_numpy(copy=True)
@@ -95,7 +157,7 @@ def main():
         delta=np.abs(ref[args.model].to_numpy()-pred)
         ref['refit']=pred
         ref['absolute_log_difference']=delta
-        ref.to_csv(out/(s+'.csv'),index=False)
+        ref.to_csv(out/(str(s)+'.csv'),index=False)
         print(args.model,s,len(pred),'max abs. log10 deviation:',delta.max(),flush=True)
 
 if __name__=='__main__':main()

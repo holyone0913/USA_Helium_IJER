@@ -1,0 +1,5 @@
+area,weighting,metric,n_valid,wins
+US,block,r2,50,42
+US,block,mae_mol_pct,50,45
+US,sample,r2,50,36
+US,sample,mae_mol_pct,50,34

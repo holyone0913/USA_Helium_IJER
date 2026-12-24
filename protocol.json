@@ -116,8 +116,8 @@
   "output": "mean log10",
   "high_mol": 0.3,
   "top_fraction": 0.1,
-  "primary": "mean OOB log prediction per sample, >=5 OOB appearances",
-  "density": "cohort rows per occupied block: 1-9 / 10-49 / 50-99 / 100+",
+  "primary": "API10, median mol% after exact duplicate removal; mean log10 across >=5 spatial holdouts",
+  "density": "distinct wells per block: 1-9 / 10-49 / 50-99 / 100+",
   "uncertainty": "paired cluster bootstrap 5000 fixed-prediction draws, seed 20261215",
   "rf_versions": {
     "python": "3.12.16 (main, Dec  8 2026, 22:33:02) [MSC v.1944 64 bit (AMD64)]",
@@ -146,5 +146,36 @@
       "topography_surface_elevation_m"
     ],
     "matrix_sha256": "a447427a5104801db0a1c63f0ee7ee1dfa63542c4ee68d0bfc6b79e3814e9f46"
+  },
+  "release": "v1.0.0",
+  "manuscript": "IJER (analysis frozen at v15)",
+  "public_features": [
+    "magnetic_anomaly_nT_4km",
+    "magnetic_mean_100km",
+    "inside_sedimentary_basin",
+    "primary_basin_name",
+    "primary_basin_tectonic_setting",
+    "primary_basin_era",
+    "normalized_sedimentary_basin_interior_distance",
+    "basement_accretion_age",
+    "distance_to_basement_domain_boundary_km",
+    "normalized_basement_domain_interior_distance",
+    "distance_to_quaternary_fault_km",
+    "usgs_basement_depth_km"
+  ],
+  "fivefold": {
+    "spatial": "100 km block",
+    "random": "API10",
+    "folds": 5
+  },
+  "grid": {
+    "spacing_m": 5000,
+    "epsg": 5070,
+    "eligible": 260784,
+    "centers": 312137,
+    "distance": "WGS84 geodesic to per-API10 arithmetic mean longitude/latitude of all A records",
+    "query_batch": 8192,
+    "permutation_seed": 42,
+    "matrix_sha256": "b0a710ae8d8f69ff3bc3efa628ec6f1a721026677b037ca07456db327a01abee"
   }
 }

@@ -1,66 +1,61 @@
-# Natural helium prediction across six US geological regions
+# U.S. helium prediction and exploration screening
 
-Reproducibility materials for **Predicting Natural Helium Concentrations to Guide Exploration across Six Geological Regions of the Conterminous United States** (IJER study, manuscript in preparation).
+**Predicting Natural Helium Concentrations to Guide Exploration across Six Geological Regions of the Conterminous United States**  
+Sungil Kim and Daein Jeong | IJER study | Release v1.0.0 (24 December 2026)
 
-**Scope of this release.** The two primary models used 21 predictors, and RF20 used 20. No model was fitted with only the 12 predictors supplied here. Nine columns (two gravity, six radiometric and one topographic) are omitted from the public sample table because redistribution permission could not be confirmed. All archived predictions, split assignments and scoring weights are retained. You can reproduce the scores and figures without these columns. Exact model replay requires a separate authorised input file; see [MODEL_REPLAY.md](MODEL_REPLAY.md) and [source notes](ATTRIBUTION.md).
+This package answers two separate questions: how accurately can the models predict a well's median helium concentration, and how does the selection rule change which enriched wells and geographic areas are identified? All rankings are retrospective. The exploratory 5 km map is not a set of validation scores.
 
-This is a separate study, not a replacement for [USA_Helium v1.1.0](https://github.com/holyone0913/USA_Helium/releases/tag/v1.1.0) or a reproduction of its CatBoost maps. The two studies share observations and spatial partitions. They are **not independent tests** of each other.
+## What changed since RC2
 
-| | Earlier IJAEOG study | This analysis |
-|---|---|---|
-| Analyses / API10 identifiers | 10,279 / 9,342 | 10,274 / 9,337 |
-| Inputs | 20 surface or 25 extended predictors | 20 mapped variables plus depth to basement |
-| Models | CatBoost | Nationwide RF and TabICLv2, plus a matched RF20 control |
-| Evaluation focus | National prediction and regional mapping | Paired errors, sampling density, training proximity and screening across six reporting regions |
+RC2 scored individual gas analyses. Here, 10,274 analyses were reduced to 10,262 distinct records and then to **9,337 API10 well medians**. We averaged the two middle values in mol% for even counts, then transformed to base-10 logs. A well contributed one predictor vector from its most frequent retained location, breaking ties by lowest retained record ID. Of 267 occupied 100 km blocks, 263 contained the 9,115 wells withheld at least five times. The other 222 wells still contribute to individual holdout comparisons. The packages share observations and partitions with [the earlier IJAEOG study](https://doi.org/10.1016/j.jag.2026.105722); these are not independent studies of different populations.
 
-Five analyses lacked USGS land-surface elevation. We kept all other records, including repeated gas analyses at a well. The primary analysis used 10,046 samples from 9,115 wells in 263 blocks with at least five holdouts. G1 through G6 are reporting groups, not model inputs or separate training populations.
+**All main fits used 21 predictors.** For both wells and grid centers, we distribute the values of 12, not a reduced model. The two gravity, six radiometric and one topographic columns remain external. See [data and conventions](DATA.md), [sources](ATTRIBUTION.md) and [optional replay](MODEL_REPLAY.md). The RF20 control drops only depth to basement.
 
-## 1. Reproduce results without training
+## Run from the unpacked repository root
 
-Extract the archive and work in the directory containing this README. Use a clean Python 3.12 environment. The integrity check uses only the standard library. Apart from installing dependencies, these steps require no network, GPU, previous release or pretrained weights.
+Use Python 3.12 in a fresh environment. The first command uses only the standard library. The numerical reproduction step needs only the NumPy and pandas versions in requirements.txt. Run without -O. No command contacts a service or downloads weights during analysis.
 
 ```bash
 python src/verify.py
 python -m pip install -r requirements.txt
-python src/evaluate.py
+python src/reproduce.py
 python src/geography.py
-python src/figures.py
+python src/grid_check.py
+python src/plot_all.py
 ```
 
-Run normally, not with Python optimization (-O); the checks use assertions. Run evaluation before plotting. The optional geography step reclusters the wells and independently recomputes nearest-training distances. All products go to the ignored **output/** directory. Reruns replace these local products, never the frozen inputs or reference files.
+The last three steps are optional. The geography check recomputes six regions and geodesic distances; the grid check independently verifies Fig. A4 support. Run reproduce.py before plotting. Generated files go to **output/**, which can be regenerated. No GPU, private columns or prior repository are needed for these steps. The original figures use Times New Roman; the fallback is DejaVu Serif. Rendering differences can affect label spacing.
 
-**Evaluation** joins 108,106 sample/holdout pairs per model to observed He and verifies sample order, split membership, well and block separation, depth and mean predictions. It recomputes statistics and compares them to the original research outputs under reference/ (absolute and relative numerical tolerance 1e-10). A successful run prints eight Matched lines. Table 2 is the static predictor dictionary, checked against the ordered model feature list. The plotting scripts create PNG, PDF and TIFF versions. Times New Roman was used for the manuscript and is not distributed; a DejaVu Serif fallback changes typography.
+### Expected numerical checks
 
-| Manuscript item | Main outputs under output/ |
-|---|---|
-| Tables 1 and 2; Figs. 1 and 2 | Table_1.csv, Table_2.csv, map_samples.csv, cells.csv, geological_regions.csv |
-| Fig. 3 | split_audit.csv, dist1.csv, nearest_wells.csv |
-| Table 3; Fig. 4 | Table_3_display.csv, mean_predictions.csv, by_block.csv, holdout_stats.csv |
-| Appendix Table A1; Fig. 5 | Table_A1.csv, density_contributions.csv, sparse_influence.csv, Figure_5_6.csv |
-| Table 4; Fig. 6 | Table_4.csv, within_region_blocks.csv, all_contrasts.csv, repeat_wins.csv |
-| Fig. 7 | top_hits.csv, top_blocks.csv, top_splits.csv, primary.csv |
-| Fig. 8 | case_summary.csv, case_predictions.csv, case_errors.csv |
-| Additional checks | RF_depth_comparison.csv, sensitivity.csv, by_split.csv, largest_gains.csv |
+The evaluator compares 28 reference CSVs with absolute and relative tolerances of 1e-10, including the well/record comparisons, block bootstrap intervals, coverage and repeated rankings. No estimator is refitted in that check.
 
-## 2. Interpretation and expected checks
-
-All spatial splits use 213 training blocks and 54 held-out blocks (100 km squares, no buffer). Predictions are out of sample by block, not tree-level RF out-of-bag estimates. The same well never crosses the split. Adjacent blocks can be close. The 50 splits overlap.
-
-| Weighting | RF log10 R2 | TabICLv2 log10 R2 | RF MAE (mol%) | TabICLv2 MAE (mol%) |
+| Weighting | RF log10 R² | TabICLv2 log10 R² | RF MAE (mol%) | TabICLv2 MAE (mol%) |
 |---|---:|---:|---:|---:|
-| Each sample | 0.6910 | 0.6972 | 0.25050 | 0.25113 |
-| Each occupied block | 0.5696 | 0.6244 | 0.18675 | 0.17663 |
+| Well | 0.7071 | 0.7186 | 0.19529 | 0.19397 |
+| Occupied block | 0.5822 | 0.6288 | 0.17907 | 0.17050 |
 
-The primary evaluation first averages log10 predictions by analysis, then exponentiates for MAE. Block weighting divides each block's unit weight by its number of evaluated samples, recalculated inside each evaluation subset. R2 uses one pooled weighted mean, not a mean of block R2 values. Precision and recall pool weighted counts. Distances instead use individual holdout predictions. Paired 95% intervals resample occupied blocks 5,000 times with predictions fixed (seed 20261215). These are not prediction intervals for future wells.
+**Observed median He ≥ 0.30 mol%** defines a hit among selected wells. A threshold classification also requires predicted He ≥ 0.30 mol%; the ranked lists do not. The pooled budget is 912 wells per model and rule. A hit cell contains at least one such hit and counts once nationally.
 
-The high-He threshold is 0.30 mol%, not an economic cutoff. Rank the top 10% by decreasing predicted log concentration, break ties by ascending record ID, round the quota up. Of 1,005 primary selections, RF21 and TabICLv2 identified 895 and 960 high-He samples in 30 and 25 selected blocks, respectively. The separate RF20 control identified 961. Within individual holdouts TabICLv2 won 24 times, tied 6 and lost 20 versus RF21. The pooled ranking is not an estimate of future drilling success.
+| Selection | RF hits | RF 50 km hit cells | TabICLv2 hits | TabICLv2 50 km hit cells |
+|---|---:|---:|---:|---:|
+| National | 815 | 50 | 857 | 53 |
+| Hybrid | 710 | 70 | 761 | 68 |
+| Regional | 596 | 75 | 622 | 73 |
 
-Raw Table_3.csv reports TabICLv2 minus RF and rates as fractions. **Table_3_display.csv** reverses the MAE sign and interval endpoints and scales classification rates to percent as in the manuscript. Table_A1.csv uses fractions for rates. A positive MAE gain in maps and diagnostics means RF minus TabICLv2.
+Hybrid is a quota rule, not an additional model. National ranking maximized hits in this comparison. Regional allocation reached the most 50 km cells. Hybrid balanced the two objectives. The advantage in hit counts is design-dependent: in the separate spatial five-fold analysis RF found 858 and TabICLv2 846 of 934 selected wells. These are not forecasts of drilling success.
 
-## 3. Optional model replay
+## Manuscript crosswalk
 
-Use a fresh environment for each backend. See [model instructions](MODEL_REPLAY.md) for checkpoint, hardware and commands. The primary results are traceable to archived predictions, not substituted reruns. [DATA.md](DATA.md) describes fields, provenance and what is not included. Machine-readable settings are in protocol.json.
+| Item | Sources or generated products |
+|---|---|
+| Tables 1–2, Figs. 1–3 | data/wells.csv, data/predictors.csv, output/Table_1.csv, cells.csv, map_samples.csv, dist1.csv, split_audit.csv |
+| Table 3, Fig. 4 | output/Table_3_display.csv, holdout_stats.csv, depth_control.csv, predictions/mean_predictions.csv |
+| Table 4, Table A1, Figs. 5–6, A3 | output/Table_4.csv, Table_A1.csv, paired_intervals.csv, all_contrasts.csv, influence.csv, regional_share.csv |
+| Figs. 7–9 | output/top_hits.csv, top_blocks.csv, top_splits.csv, case_errors.csv, selection.csv, selection_repeat.csv |
+| Fig. 10, Figs. A1–A2 | predictions/selected_wells.csv, output/pooled.csv, regions.csv, holdouts.csv, grid_origin.csv, cell_counts.csv |
+| Tables A2–A3 | output/Table_A2.csv and Table_A3.csv; common-well scores and native units are distinguished in DATA.md |
+| Fig. A4 | grid/estimates_5km.csv.gz, grid/predictors_5km.csv.gz, output/grid_audit.csv |
+| Figure files | output/figures/Figure_1.png through Figure_10.png and Figure_A1.png through Figure_A4.png |
 
-## Citation and terms
-
-Please cite the IJER study when using these results, the earlier study and the applicable [data providers](ATTRIBUTION.md). See [DATA.md](DATA.md) for file-level provenance. Source-specific terms apply. No new blanket licence is granted for the software, datasets or third-party materials.
+Cite the study and the applicable [data providers](ATTRIBUTION.md). No blanket licence for code or data is granted by this snapshot. No rights in external inputs or pretrained weights are conveyed.

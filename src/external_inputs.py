@@ -1,5 +1,5 @@
 """Attach authorised predictors in memory for an optional exact replay."""
-import csv
+import csv, gzip
 import hashlib
 from pathlib import Path
 
@@ -13,7 +13,7 @@ def complete(samples, path, config):
     source = path.expanduser().resolve()
     if source.is_relative_to(Path(__file__).resolve().parents[1]):
         raise ValueError('Keep the external CSV outside the repository.')
-    with source.open(encoding='utf-8-sig', newline='') as f:
+    with (gzip.open if source.suffix=='.gz' else open)(source,'rt',encoding='utf-8-sig', newline='') as f:
         header = next(csv.reader(f), [])
     if len(header) != len(set(header)):
         raise ValueError('Duplicate headers in external file.')
@@ -25,7 +25,7 @@ def complete(samples, path, config):
     other = pd.read_csv(source, usecols=[key, *fields], encoding='utf-8-sig',
                         dtype={key: str}, float_precision='round_trip')
     if other[key].isna().any() or other[key].duplicated().any():
-        raise ValueError('Provide one row per helium_record_id. Do not join on api10.')
+        raise ValueError('Provide one row per input ID. Do not join on api10.')
     order = samples[key].astype(str)
     other = other.set_index(key)
     absent = ~order.isin(other.index)

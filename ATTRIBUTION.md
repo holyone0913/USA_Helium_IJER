@@ -1,6 +1,6 @@
 # Data sources and reuse
 
-The present study uses the observations and spatial holdouts of [Kim, IJAEOG](https://doi.org/10.1016/j.jag.2026.105722), [release v1.1.0](https://github.com/holyone0913/USA_Helium/releases/tag/v1.1.0). We retained 10,274 of the 10,279 analyses, derived basement depth, assigned reporting regions, and generated new predictions. The earlier archive is not included and is not a licence for upstream products.
+The present study uses the observations and spatial holdouts of [Kim, IJAEOG](https://doi.org/10.1016/j.jag.2026.105722), [release v1.1.0](https://github.com/holyone0913/USA_Helium/releases/tag/v1.1.0). We retained 10,274 of the 10,279 analyses, removed 12 duplicates for the main analysis, computed 9,337 well medians, derived basement depth, assigned reporting regions, and generated new predictions. The earlier archive is not included and is not a licence for upstream products.
 
 ## Data in this release
 
@@ -10,6 +10,8 @@ The present study uses the observations and spatial holdouts of [Kim, IJAEOG](ht
 - U.S. Geological Survey (2020), [Quaternary Fault and Fold Database for the Nation](https://doi.org/10.5066/P9BCVRCK). Only distances are included, not fault geometries. [Source and citation instructions](https://www.usgs.gov/programs/earthquake-hazards/earthquake-geology).
 - [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), 1:10m Admin 1, public domain. State and coastal outlines were projected and simplified.
 - Meyer, B., Saltus, R., and Chulliat, A. (2017), [EMAG2v3, version 3](https://doi.org/10.7289/V5H70CVX). NOAA National Centers for Environmental Information. Accessed 18 September 2026. [Provider terms](https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ngdc.mgg.geophysical_models%3AEMAG2_V3/html). The upward-continued grid was used for local magnetic anomalies and regional means. The provider states that the product is not subject to copyright protection in the United States.
+
+- The 5 km center mask uses the [U.S. Census Bureau 2024 state cartographic boundaries, 1:500,000](https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html). No original boundary archive is bundled.
 
 ## Inputs needed only for model replay
 

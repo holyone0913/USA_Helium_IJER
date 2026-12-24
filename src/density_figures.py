@@ -19,13 +19,13 @@ assert len(tbl)==8 and tbl.n_valid.eq(5000).all()
 np.testing.assert_allclose(tbl.tabicl-tbl.rf,tbl.delta,atol=1.e-13)
 dens=read('density_contributions')
 blk=read('by_block').query("eligible")
-assert blk.n.sum()==dens.n.sum()==10046 and len(blk)==dens.blocks.sum()==263
+assert blk.n.sum()==dens.n.sum()==9115 and len(blk)==dens.blocks.sum()==263
 assert list(dens.density)==['1-9','10-49','50-99','100+']
 frac=blk.groupby('density').gain.sum().reindex(dens.density)/blk.gain.sum()
 np.testing.assert_allclose(frac,dens.fraction_net_block_gain)
 assert np.isclose(blk.gain.mean(),-tbl.query("weighting=='block' and metric=='mae_mol_pct'").delta.item())
 top3=blk.nlargest(3,'gain')
-assert top3.density.eq('1-9').all()
+assert top3.density.eq('1-9').sum()==2
 three=top3.gain.sum()/blk.gain.sum()*100.
 est=read('all_contrasts')
 ci=read('paired_intervals').query("metric=='mae_mol_pct' and weight in ['sample','block']")
@@ -36,11 +36,11 @@ regional=ev.query("kind=='G6'").copy()
 reps=read('repeat_wins').query("kind=='G6'")
 reg=regional.merge(reps,on=['kind','group','weight'],validate='one_to_one')
 regb=reg.query("weight=='block'").sort_values('group')
-assert regb.n.sum()==10046 and regb.splits.eq(50).all()
-assert list(regb.lower_mae)==[40,38,34,40,20,30]
+assert regb.n.sum()==9115 and regb.splits.eq(50).all()
+assert list(regb.lower_mae)==[38,39,36,40,21,26]
 dist=ev.query("kind=='distance'")
 combo=ev.query("kind in ['pooled_sparse','pooled_other']")
-assert dist.n.sum()==combo.n.sum()==2*108106
+assert dist.n.sum()==combo.n.sum()==2*98664
 BLUE='#356C95'
 ORANGE='#CC642B'
 TEAL='#268D81'
@@ -72,7 +72,7 @@ def ticks(ax,which):
 def legend(fig,y):
     handles=[Line2D([0],[0],color=c,marker=m,ms=5,linewidth=1.1,
         markeredgecolor='white',markeredgewidth=.45,label=l) for c,m,l in
-        [(BLUE,'o','Sample-weighted'),(ORANGE,'D','Block-weighted')]]
+        [(BLUE,'o','Well-weighted'),(ORANGE,'D','Block-weighted')]]
     fig.legend(handles=handles,ncol=2,loc='lower center',bbox_to_anchor=(.5,y),
         borderaxespad=0,handlelength=1.9,handletextpad=.45,columnspacing=2.1)
 def mark(ax,v,at,which,horiz=False):
@@ -113,7 +113,7 @@ def fig5():
     x=np.arange(4)
     bins=['1–9','10–49','50–99','≥100']
     panel(a,'(a) Sampling distribution')
-    for j,(k,label,col) in enumerate([('sample_weight','Samples',BLUE),('block_weight','Blocks',ORANGE)]):
+    for j,(k,label,col) in enumerate([('sample_weight','Wells',BLUE),('block_weight','Blocks',ORANGE)]):
         bars=a.bar(x+(j-.5)*.39,dens[k]*100,.365,color=col,label=label)
         a.bar_label(bars,fmt='%.1f',padding=1.7,fontsize=8.5)
     a.set_ylim(0,65)
@@ -124,12 +124,15 @@ def fig5():
     panel(b,'(b) Contribution to MAE reduction')
     frac=dens.fraction_net_block_gain.to_numpy()*100
     b.bar(x,frac,.59,color=TEAL,zorder=2.1)
-    b.bar(0,three,.59,color=DARK,zorder=2.2)
-    b.text(0,three/2,f'{three:.1f}',va='center',ha='center',color='white',fontsize=8.8)
+    for index,cls in enumerate(dens.density):
+        part=100*top3[top3.density==cls].gain.sum()/blk.gain.sum()
+        if part>0:
+            b.bar(index,part,.59,color=DARK,zorder=2.2)
+            b.text(index,part/2,f'{part:.1f}',va='center',ha='center',color='white',fontsize=8.2)
     for j,v in enumerate(frac):
         b.annotate(f'{v:.1f}'.replace('-','\u2212'),(j,max(v,0)),xytext=(0,2.3),textcoords='offset points',ha='center',fontsize=9)
     b.axhline(0,color='#666666',lw=.5,zorder=1.9)
-    b.set_ylim(-5,96)
+    b.set_ylim(-6,91)
     b.set_yticks([0,20,40,60,80])
     b.set_ylabel('Share of net reduction (%)')
     from matplotlib.patches import Patch
@@ -138,7 +141,7 @@ def fig5():
     for ax in [a,b]:
         ax.set_xlim(-.51,3.51)
         ax.set_xticks(x,bins)
-        ax.set_xlabel('Samples per 100-km block')
+        ax.set_xlabel('Wells per 100-km block')
     panel(c,'(c) Distance to the nearest training well')
     order=['0-10','10-25','25-50','50-75','75-100','100+']
     point_panel(c,[dist[dist.group==k] for k in order],['0–10','10–25','25–50','50–75','75–100','≥100'])
@@ -163,7 +166,7 @@ def fig6():
             ax.axhline(y,color='#e8e8e8',lw=.47)
     a.set_yticklabels(['G1  Western and\ncentral Rockies','G2  Central Plains','G3  South and\nGulf Coast','G4  East','G5  Southwest','G6  Northern\nRockies'],fontsize=9.3)
     for tick in a.get_yticklabels():tick.set_multialignment('right')
-    a.set_xlim(-.025,.065)
+    a.set_xlim(-.026,.070)
     a.set_xticks([-.02,0,.02,.04,.06])
     ticks(a,'x')
     a.axvline(0,color=GREY,ls=(0,(3,2)),lw=.9)

@@ -14,3 +14,12 @@ __pycache__/
 *.docx
 .DS_Store
 Thumbs.db
+
+*.pkl.gz
+*.npz.tmp
+*.parquet
+*.npy
+*.las
+*.pth
+*.log
+*.csv.tmp
