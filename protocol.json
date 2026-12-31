@@ -147,8 +147,8 @@
     ],
     "matrix_sha256": "a447427a5104801db0a1c63f0ee7ee1dfa63542c4ee68d0bfc6b79e3814e9f46"
   },
-  "release": "v1.1.0",
-  "manuscript": "IJER v21",
+  "release": "v1.1.1",
+  "manuscript": "IJER v22",
   "public_features": [
     "magnetic_anomaly_nT_4km",
     "magnetic_mean_100km",

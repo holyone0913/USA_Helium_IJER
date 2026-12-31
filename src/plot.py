@@ -1,6 +1,10 @@
 import pandas as pd
 import matplotlib.pyplot as plt
-x=pd.read_csv('allocation.csv').iloc[:15]
+from pathlib import Path
+out=Path(__file__).resolve().parents[1]/'output'
+(out/'figures').mkdir(exist_ok=True)
+x=pd.read_csv(out/'allocation.csv')
+x=x[x.split=='mean'].sort_values('share')
 fig,axes=plt.subplots(1,3,figsize=(10,3.7),sharey=True)
 for i,(ax,m) in enumerate(zip(axes,['TabICLv2','RF','CatBoost'])):
  t=x[x.model==m]
@@ -13,6 +17,6 @@ for i,(ax,m) in enumerate(zip(axes,['TabICLv2','RF','CatBoost'])):
  ax.spines[['right','top']].set_visible(False)
 axes[0].set_ylabel('Coverage of high-He cells (%)')
 fig.tight_layout()
-fig.savefig('Fig_11.png',dpi=400)
+fig.savefig(out/'figures'/'Figure_11.png',dpi=400)
 
 

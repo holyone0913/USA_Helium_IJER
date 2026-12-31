@@ -28,5 +28,5 @@ for b in [0,467,700,934]:
  print(b,"G2 selections and hits, %",100*(s.G6==2).mean(),100*(y.G6==2).mean(),"hit cells among selected cells, %",100*y[50].nunique()/s[50].nunique())
 print("Common cells",len(cells[2]&cells[3]))
 assert len(cells[2]&cells[3])==70
-u=pd.read_csv("allocation.csv")
+u=pd.read_csv(root/"output"/"allocation.csv")
 print(u[u.split!="mean"].groupby(["model","share"]).cells.mean())

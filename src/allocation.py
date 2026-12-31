@@ -33,7 +33,8 @@ for split,t in [('mean',a),*h.merge(w,on=I).groupby('split')]:
    s=z[mask]; y=s[s.high]; c=y[50].nunique()
    rows.append([split,m,pct,b,n,len(y),s[50].nunique(),c,y.G6.nunique(),100*len(y)/n,100*len(y)/t.high.sum(),100*c/t.loc[t.high,50].nunique()])
 df=pd.DataFrame(rows,columns='split model share quota selected hits visited cells regions precision recall coverage'.split())
-df.to_csv('allocation.csv',index=False)
+(root/'output').mkdir(exist_ok=True)
+df.to_csv(root/'output'/'allocation.csv',index=False)
 print(df.head(15).round(2).to_string(index=False))
 for m,x in df.iloc[15:].groupby('model'):
  print(m,(x.pivot(index='split',columns='share',values='cells').diff(axis=1)>0).sum().tolist())

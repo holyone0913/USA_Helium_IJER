@@ -1,4 +1,4 @@
-"""Offline verification of the frozen v21 results, no fitting or network calls."""
+"""Offline verification of the frozen v22 results, no fitting or network calls."""
 import evaluate as ev
 import numpy as np
 import pandas as pd
@@ -68,6 +68,9 @@ def main():
     save(display.rename(columns={'delta':'gain'}),'Table_3_display')
     import stability, three_models
     three_models.run()
+    import sys, subprocess
+    for script in ('allocation.py', 'compare.py'):
+        subprocess.run([sys.executable, '-B', str(ROOT/'src'/script), str(ROOT)], check=True)
     compare()
 
 if __name__=='__main__':main()

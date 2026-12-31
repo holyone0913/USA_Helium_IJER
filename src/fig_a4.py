@@ -106,7 +106,7 @@ def appendix():
 
     out=O/'figures'
     out.mkdir(exist_ok=True,parents=True)
-    fig.savefig(out/'Figure_A4.png',dpi=360)
+    fig.savefig(out/'Figure_A4.png',dpi=330)
     fig.savefig(out/'Figure_A4.pdf',dpi=400)
     plt.close(fig)
 if __name__=='__main__': appendix()

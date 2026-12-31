@@ -1,16 +1,10 @@
 # Predicting Natural Helium Concentrations and Prioritizing Exploration Targets across Six Geological Regions of the Conterminous United States
 
-**IJER manuscript v21 | v1.1.0 | reproducibility release.** This snapshot is separate from the earlier IJAEOG study. It does not replace an existing tag. See [data sources and reuse](ATTRIBUTION.md).
+**IJER manuscript v22 | v1.1.1 | reproducibility release.** This snapshot is separate from the earlier IJAEOG study. It does not replace an existing tag. See [data sources and reuse](ATTRIBUTION.md).
 
-## Table 5 and Fig. 11
+## Patch v1.1.1
 
-From the repository root, run the following in an environment with pandas, numpy and matplotlib. The first step writes allocation.csv in the working directory. Compare it with reference/allocation.csv. Use the mean rows for Table 5 and Fig. 11. The other 750 rows describe 50 paired holdouts for three models at five quota shares. The visited column counts distinct 50 km cells containing selections. The cells column counts those with a hit. The coverage column uses all observed high-He cells in the corresponding evaluation set as its denominator. The 25% and 75% analyses are exploratory. No new model fits are required.
-
-```
-python src/allocation.py .
-python src/plot.py
-python src/compare.py .
-```
+The four commands below now include Table 5, Figure 11 and the regional quota checks. All analyses use the unchanged predictions from v1.1.0. Figure A4 uses 330 dpi to match the manuscript. The comparison in reproduce.py checks all 45 reference CSVs, including output/allocation.csv. Its 15 mean rows summarize the national lists. The other 750 rows cover 50 holdouts, three models and five regional shares. The visited column counts cells containing selections, cells counts those with hits, and coverage uses all observed high-He cells in the evaluation set as its denominator.
 
 ## What changed
 
@@ -37,13 +31,14 @@ python src/reproduce.py
 python src/plot_all.py
 ```
 
-The evaluation recomputes the well medians, scores, paired block intervals, selection decisions and prediction variability. It tests these against frozen CSVs under reference/. The plotting script regenerates Figs. 1–10 and A1–A6 under output/figures/. Font availability affects label spacing. Optional geographic audits: `python src/geography.py` and `python src/grid_check.py`.
+The evaluation recomputes the well medians, scores, paired block intervals, selection decisions and prediction variability. It tests these against frozen CSVs under reference/. The plotting script regenerates Figs. 1–11 and A1–A6 under output/figures/. Font availability affects label spacing. Optional geographic audits: `python src/geography.py` and `python src/grid_check.py`.
 
 | Manuscript | Key files (CSV unless noted) |
 |---|---|
 | Tables 1–2, Figs. 1–3 | data/observations, lineage, samples, wells, predictors, test_blocks; protocol.json |
 | Tables 3–4, Figs. 4–8 | predictions/held_out, mean_predictions; reference/Table_3_display, Table_4, scores, paired_intervals |
 | Figs. 9–10, A1–A2 | predictions/selected_wells; reference/selection, pooled, regions, grid_origin, holdouts |
+| Table 5, Fig. 11 | output/allocation.csv, output/figures/Figure_11.png |
 | Tables A1–A3, Fig. A3 | reference/Table_A1 through Table_A3; predictions/fivefold/ and record_holdouts |
 | Fig. A4 | grid/estimates_5km.csv.gz, a full-data TabICLv2 illustration, **not** validation |
 | Fig. A5 | reference/well_stability, stability_summary, stability_bootstrap; within-well variation, **not** prediction intervals |
