@@ -1,4 +1,4 @@
-input_name,predictor,unit_type,source,context,distribution,reference_v15
+﻿input_name,predictor,unit_type,source,context,distribution,reference_v18
 bouguer_gravity_mGal_4km,"Bouguer gravity, local",mGal,SEG gravity grid,Local subsurface density contrasts,external,19
 gravity_mean_100km,"Bouguer gravity, regional",mGal,SEG gravity grid,Regional crustal density structure,external,19
 magnetic_anomaly_nT_4km,"Magnetic anomaly, local",nT,EMAG2v3,Local contrasts in magnetization,included,20

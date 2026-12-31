@@ -1,6 +1,6 @@
 """Manuscript Figs. 5 and 6: density, distance and geological region."""
 from evaluate import O as src
-ROOT=src/'figures'
+from config import D as ROOT
 ROOT.mkdir(parents=True,exist_ok=True)
 font_choice='Times New Roman'
 import matplotlib as mpl
@@ -19,7 +19,7 @@ assert len(tbl)==8 and tbl.n_valid.eq(5000).all()
 np.testing.assert_allclose(tbl.tabicl-tbl.rf,tbl.delta,atol=1.e-13)
 dens=read('density_contributions')
 blk=read('by_block').query("eligible")
-assert blk.n.sum()==dens.n.sum()==9115 and len(blk)==dens.blocks.sum()==263
+assert blk.n.sum()==dens.n.sum()==9337 and len(blk)==dens.blocks.sum()==267
 assert list(dens.density)==['1-9','10-49','50-99','100+']
 frac=blk.groupby('density').gain.sum().reindex(dens.density)/blk.gain.sum()
 np.testing.assert_allclose(frac,dens.fraction_net_block_gain)
@@ -36,7 +36,7 @@ regional=ev.query("kind=='G6'").copy()
 reps=read('repeat_wins').query("kind=='G6'")
 reg=regional.merge(reps,on=['kind','group','weight'],validate='one_to_one')
 regb=reg.query("weight=='block'").sort_values('group')
-assert regb.n.sum()==9115 and regb.splits.eq(50).all()
+assert regb.n.sum()==9337 and regb.splits.eq(50).all()
 assert list(regb.lower_mae)==[38,39,36,40,21,26]
 dist=ev.query("kind=='distance'")
 combo=ev.query("kind in ['pooled_sparse','pooled_other']")

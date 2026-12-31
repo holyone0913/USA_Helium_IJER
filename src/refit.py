@@ -1,4 +1,4 @@
-"""Optional exact split replay, with separate RF and TabICL environments. Never overwrite predictions."""
+"""Optional exact split replay, with separate RF, CatBoost and TabICL environments. Never overwrite predictions."""
 from pathlib import Path
 import os, sys, hashlib, json, argparse
 for key in ('HF_HUB_OFFLINE','HF_HUB_DISABLE_TELEMETRY','DO_NOT_TRACK','TRANSFORMERS_OFFLINE'):
@@ -93,7 +93,7 @@ def grid_replay(w, args):
 def main():
     if not __debug__:raise SystemExit('Run without -O.')
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('model',choices=['RF','RF20','TabICLv2'])
+    parser.add_argument('model',choices=['RF','RF20','TabICLv2','CatBoost'])
     parser.add_argument('--design',choices=['holdout','random','spatial','grid'],default='holdout')
     parser.add_argument('--case',choices=['A','B','C'],default='C')
     parser.add_argument('--split',type=int)
@@ -104,6 +104,8 @@ def main():
     args=parser.parse_args()
     if args.design=='grid' and (args.case!='C' or args.model!='TabICLv2' or not args.grid_external or args.split is not None):
         parser.error('Grid requires TabICLv2, C, --grid-external and no split.')
+    if args.model=='CatBoost' and args.case!='C':
+        parser.error('CatBoost was run on case C only.')
     is_holdout=args.design=='holdout'
     if is_holdout and args.case=='B':parser.error('No 50-holdout run for B.')
     if not is_holdout and args.model=='RF20':parser.error('RF20 is a holdout control only.')
@@ -152,7 +154,15 @@ def main():
         ft=cfg['features'][:20] if args.model=='RF20' else cfg['features']
         x=mapped(d,tr,ft,cfg['categorical'])
         y=d[Y].iloc[tr].to_numpy(copy=True)
-        pred=forest(x,tr,te,y) if args.model.startswith('RF') else tabicl(x,tr,te,y,args.checkpoint)
+        if args.model=='CatBoost':
+            from catboost import CatBoostRegressor
+            model=CatBoostRegressor(**cfg['CatBoost'])
+            model.fit(x.iloc[tr],d[Y].iloc[tr],cat_features=cfg['categorical'])
+            pred=model.predict(x.iloc[te],thread_count=cfg['CatBoost']['thread_count'])
+        elif args.model.startswith('RF'):
+            pred=forest(x,tr,te,y)
+        else:
+            pred=tabicl(x,tr,te,y,args.checkpoint)
         assert np.isfinite(pred).all()
         delta=np.abs(ref[args.model].to_numpy()-pred)
         ref['refit']=pred

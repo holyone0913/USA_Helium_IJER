@@ -3,7 +3,9 @@ from pathlib import Path
 import sys
 import numpy as np
 import pandas as pd
-from evaluate import ROOT, O
+import evaluate as ev
+from evaluate import ROOT,O
+ev.O=O
 V=ROOT/'data/maps'
 W=A=S=O
 models=['RF','TabICLv2']
@@ -74,7 +76,7 @@ r0=pd.read_csv(S/'regions.csv').query("model=='TabICLv2' and grid_km==50")
 r=pd.DataFrame([dict(region=int(q.region[1:]),policy=k,hits=q[k+'_hits'],selected=q[k+'_selected'],hit_blocks=q[k]) for _,q in r0.iterrows() for k in pol]).set_index(['region','policy'])
 v0=pd.read_csv(S/'pooled.csv').query("grid_km==50")
 v=pd.DataFrame([dict(model=q.model,policy=k,hits=q[k+'_hits'],hit_blocks=q[k]) for _,q in v0.iterrows() for k in pol]).set_index(['model','policy'])
-assert p.api10.nunique()==len(p)==9115
+assert p.api10.nunique()==len(p)==9337
 ij=np.floor(p[['x_epsg5070_m','y_epsg5070_m']].values/50000).astype(int)
 p['cell_id']=[f'{x}_{y}' for x,y in ij]
 d=pd.read_csv(S/'cell_counts.csv').query("model=='TabICLv2' and grid_km==50").sort_values('cell_id')
@@ -109,7 +111,7 @@ def national():
     t=d.copy()
     t[['grid_x','grid_y']]=t.cell_id.str.split('_',expand=True).astype(int)
     t['classid']=np.select([(t.National>0)&(t.Hybrid>0),t.Hybrid>0,t.National>0,t.high>0],[0,1,2,3],default=4)
-    assert list(t.classid.value_counts().sort_index())==[47,21,6,116,475]
+    assert list(t.classid.value_counts().sort_index())==[50,21,6,118,485]
     colors=['#264E77','#15947E','#D4652E','#A2ACB6','#DEE5EA']
     a=f.add_axes([.009,.464,.689,.484])
     us(a,'#f7f8f9','#8e989e',.31)
@@ -141,9 +143,9 @@ def national():
             f.add_artist(Line2D([x],[y],transform=f.transFigure,marker='o',color='white',ms=2,mew=0,ls='none'))
         obj=f.text(x+.015,y,label,fontsize=9.5,va='center')
         return obj
-    keys=[map_key(.071,.443,0,'Both (47)'),map_key(.242,.443,1,'Hybrid only (21)'),
-          map_key(.486,.443,2,'National only (6)'),map_key(.071,.411,3,'High He, missed by both (116)'),
-          map_key(.398,.411,4,'No observed high He (475)')]
+    keys=[map_key(.071,.443,0,'Both (50)'),map_key(.242,.443,1,'Hybrid only (21)'),
+          map_key(.486,.443,2,'National only (6)'),map_key(.071,.411,3,'High He, missed by both (118)'),
+          map_key(.398,.411,4,'No observed high He (485)')]
     f.canvas.draw()
     assert all(k.get_window_extent().x1 < a.get_window_extent().x1 for k in keys)
     print('US map width (mm) before / after',round(5.70*.337*4800/3080*25.4,1),round(a.get_position().width*178,1))
@@ -201,7 +203,7 @@ def regional():
     legend(f,keys,.008,size=9.6,space=1.5)
     export(f,'A1')
 def sensitivity():
-    from sensitivity import draw
+    from resolution import draw
     with mpl.rc_context():
         draw('TabICLv2',export)
 

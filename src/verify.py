@@ -27,7 +27,7 @@ if len(public)!=12 or len(external)!=9 or set(features)!=set(public+external) or
 counts={'data/samples.csv':10274,'data/wells.csv':9337,'data/lineage.csv':10274,
         'data/observations.csv':10274,'data/distance_km.csv':98664,'data/test_blocks.csv':267,
         'predictions/held_out.csv':98664,'predictions/record_holdouts.csv':108106,
-        'predictions/mean_predictions.csv':9337,'predictions/selected_wells.csv':9115,
+        'predictions/mean_predictions.csv':9337,'predictions/selected_wells.csv':9337,
         'grid/estimates_5km.csv.gz':312137,'grid/predictors_5km.csv.gz':260784}
 for case,n in zip('ABC',[10274,10262,9337]):
     for design in ['spatial','random']:

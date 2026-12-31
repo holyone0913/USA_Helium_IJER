@@ -1,4 +1,4 @@
-kind,group,weight,splits,lower_mae,median_gain,mean_gain
+﻿kind,group,weight,splits,lower_mae,median_gain,mean_gain
 G6,1,sample,50,35,0.0060662447748309305,0.01014307443540252
 G6,1,block,50,38,0.013680945406861517,0.025514828676629395
 G6,2,sample,50,32,0.005667537107991337,0.007661007030078586

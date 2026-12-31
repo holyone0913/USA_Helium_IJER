@@ -1,4 +1,4 @@
-model,grid_km,mean_national,mean_hybrid,mean_regional,mean_delta,median_delta,min_delta,max_delta,wins,ties,losses
+﻿model,grid_km,mean_national,mean_hybrid,mean_regional,mean_delta,median_delta,min_delta,max_delta,wins,ties,losses
 TabICLv2,100,6.7,10.1,11.38,3.4,4.0,-2,8,46,2,2
 TabICLv2,50,12.42,15.98,17.42,3.56,4.0,-3,9,42,3,5
 TabICLv2,25,24.0,26.54,27.48,2.54,3.0,-6,11,33,6,11

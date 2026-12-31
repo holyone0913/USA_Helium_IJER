@@ -66,7 +66,7 @@ def draw(m,export):
             c.text(xx, yy+(.48 if yy>=0 else -.48), str(yy).replace('-','−'), va='bottom' if yy>=0 else 'top', ha='center',fontsize=8.65)
     c.set_xticks(idx,[f'G{n}' for n in range(1,7)])
     c.axhline(0,c='#444444',lw=.62)
-    c.set(ylabel='Net change in cells',ylim=(-24,22) if m=='TabICLv2' else (-6,19))
+    c.set(ylabel='Net change in cells',ylim=(-31,27) if m=='TabICLv2' else (-6,19))
     c.yaxis.set_major_locator(MultipleLocator(10 if m=='TabICLv2' else 5))
     c.legend(loc='upper center',ncol=3,handlelength=.94,handletextpad=.36,columnspacing=.78,
              borderaxespad=.10,borderpad=.3)

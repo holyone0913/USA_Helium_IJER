@@ -23,7 +23,7 @@ def load():
     wells = wells.merge(coords, on=[ID, API, BLOCK], validate='1:1')
     assert len(wells)==wells[API].nunique()==9337 and wells[BLOCK].nunique()==267
     assert (wells.high==(wells.mol>=.30)).all()
-    assert (wells.eligible==(wells.appearances>=5)).all()
+    assert wells.eligible.all() and (wells.appearances.min(),wells.appearances.max())==(3,21)
     assert np.isfinite(wells[XY]).all().all()
     for km in SCALES:
         ij = np.floor(wells[XY].to_numpy() / (km*1000)).astype(int)
@@ -31,7 +31,7 @@ def load():
         assert np.array_equal(parent, wells[BLOCK].str.split('_',expand=True).to_numpy(int))
         wells[km] = [f'{i}_{j}' for i,j in ij]
     elig = wells.loc[wells.eligible].copy()
-    assert len(elig)==9115 and elig.high.sum()==2499
+    assert len(elig)==9337 and elig.high.sum()==2522
     archive=read(BASE/'predictions/selected_wells.csv').set_index(ID).loc[elig[ID]]
     raw = read(OOB / 'held_out_C.csv')
     assert not raw.duplicated([ID,'split']).any()
@@ -100,7 +100,7 @@ def shifted(d, masks, model, km):
 
 
 def save(t, name):
-    t.to_csv(OUT/(name+'.csv'),index=False,encoding='utf-8-sig',float_format='%.8g')
+    t.to_csv(OUT/(name+'.csv'),index=False,encoding='utf-8-sig')
 
 
 def main():
@@ -154,4 +154,4 @@ def main():
     b=pd.DataFrame(summary)
     save(b,'holdout_summary')
     picks.to_csv(OUT/'well_selections.csv',index=False)
-    print('Verified 912 picks per strategy, both models, 3 cell sizes, 100 grid alignments.')
+    print('Verified 934 picks per strategy, both primary models, 3 cell sizes, 100 grid alignments.')

@@ -2,8 +2,8 @@
 from pathlib import Path
 import sys
 
-from evaluate import O as DATA
-OUT=DATA/'figures'
+from config import O as DATA, D as OUT
+
 import numpy as np
 import pandas as pd
 import matplotlib as mpl
@@ -32,7 +32,7 @@ models = {'RF':'#356C95', 'TabICLv2':'#CC642B'}
 cut = .30
 wells = pd.read_csv(DATA/'primary.csv',float_precision='round_trip',dtype={'api10':str})
 ref = pd.read_csv(DATA/'Table_4.csv',float_precision='round_trip').set_index(['region','model'])
-assert len(wells)==wells.api10.nunique()==9115 and wells.appearances.min()>=5
+assert len(wells)==wells.api10.nunique()==9337 and wells.appearances.min()==3
 assert set(wells.G6.unique())==set(range(1,7)) and wells.eligible.all()
 assert (wells.high==(wells.obs>=cut)).all()
 np.testing.assert_allclose(np.log10(wells.obs),wells.log10_helium_mol_percent,atol=1e-14)

@@ -1,4 +1,4 @@
-case,pct,metric,RF,TabICLv2,delta,wins,ties,losses
+﻿case,pct,metric,RF,TabICLv2,delta,wins,ties,losses
 A,5,hits,102.22,101.72,-0.5,16,16,18
 A,5,hit_blocks,4.56,4.76,0.2,20,19,11
 A,5,rate,0.9390283928729296,0.9342254450249854,-0.004802947847944368,16,16,18

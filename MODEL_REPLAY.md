@@ -1,6 +1,6 @@
 # Optional replay of the original estimators
 
-Start in the repository root. Use separate environments; the reference evaluation does not require either model to be refitted. The original CPU and GPU runs used different library versions. Record order and the training-only category mapping matter. Always use the supplied partition mask.
+Start in the repository root. Use separate environments; the reference evaluation does not require any model to be refitted. The original CPU and GPU runs used different library versions. Record order and the training-only category mapping matter. Always use the supplied partition mask.
 
 ## 1. Inputs for exact replay
 
@@ -56,13 +56,26 @@ python src/refit.py TabICLv2 --external /path/to/external_predictors.csv --split
 
 Obtain the [exact upstream checkpoint](https://huggingface.co/jingang/TabICL/resolve/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/tabicl-regressor-v2-20260212.ckpt) separately under its provider's terms. The script verifies SHA-256 `0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a` before loading it; no automatic weight download. The model conditions on training rows with fixed network weights, 8 estimators, batch size 2 and seed 42. GPU floating-point and library differences may change predictions slightly.
 
-## 4. Replay outputs
+## 4. CatBoost (Table A4, Fig. A6)
 
-In either environment, omit `--split 1` to run all 50 partitions sequentially. Each partition file under output/refit/MODEL/CASE/DESIGN/ contains the record ID, stored log prediction, replayed log prediction and absolute difference. Training never writes to predictions/. Compare deviations before interpreting differences. Use the archived predictions for the published comparison protocol. In both models, categories with fewer than 10 training rows become OTHER_RARE, except UNKNOWN, AMBIGUOUS and OUTSIDE if seen in training. Unseen categories are treated as rare.
+In a separate Python 3.12 CPU environment:
 
-## 5. Design and grid variants
+```bash
+python -m pip install -r requirements-catboost.txt
+python src/refit.py CatBoost --external /outside/records.csv --split 1
+python src/refit.py CatBoost --external /outside/records.csv --design spatial --split 1
+python src/refit.py CatBoost --external /outside/records.csv --design random --split 1
+```
 
-By default, the script uses well medians (C) and the 50 spatial holdouts. Even for C, first supply all 10,274 original external rows; the script selects the representative rows by ID and replaces the target with the well median. Specify --case A to replay record-level models. The M comparison reuses A predictions. For Table A2, --design random or spatial accepts cases A, B and C and --split 1 through 5. RF20 is only available for repeated holdouts. For example:
+CatBoost is available only for the 9,337 well medians (C). Its 600 depth-8 symmetric trees use RMSE, learning rate 0.05, L2 leaf penalty 5, random strength 0.5, seed 42 and eight CPU threads. Version 1.2.10 handles categorical columns and missing numerical values internally after the common training-only pooling step. This is a new benchmark on the same data and partitions, not predictions imported from the earlier IJAEOG article.
+
+## 5. Replay outputs
+
+In each environment, omit `--split 1` to run all 50 partitions sequentially. Each partition file under output/refit/MODEL/CASE/DESIGN/ contains the record ID, stored log prediction, replayed log prediction and absolute difference. Training never writes to predictions/. Compare deviations before interpreting differences. Use the archived predictions for the published comparison protocol. In all three models, categories with fewer than 10 training rows become OTHER_RARE, except UNKNOWN, AMBIGUOUS and OUTSIDE if seen in training. Unseen categories are treated as rare.
+
+## 6. Design and grid variants
+
+By default, the script uses well medians (C) and the 50 spatial holdouts. Even for C, first supply all 10,274 original external rows; the script selects the representative rows by ID and replaces the target with the well median. For RF and TabICLv2, specify --case A to replay record-level models. The M comparison reuses A predictions. For Table A2, --design random or spatial accepts cases A, B and C and --split 1 through 5. RF20 is only available for repeated holdouts. For example:
 
 ```bash
 python src/refit.py RF --design spatial --case C --split 1 --external /outside/records.csv

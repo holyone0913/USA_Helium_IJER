@@ -18,7 +18,7 @@ def materialize(cohorts):
     assert v.set_index(['split',I]).index.sort_values().equals(f.set_index(['split',I]).index.sort_values())
     old_count=a.groupby(B).size()
     info={}
-    for tag,t,preds in [('A',a,h),('M',d,v),('C',d,f)]:
+    for tag,t,preds in [('C',d,f),('M',d,v),('A',a,h)]:
         t=t[[I,A,B,Y,'G6','mol','appearances','Latitude','Longitude']].copy()
         assert not preds.duplicated(['split',I]).any()
         assert np.array_equal(t.appearances,preds.groupby(I).size().loc[t[I]])
@@ -35,7 +35,7 @@ def materialize(cohorts):
                 r[m+'_ae']=(r[m+'_mol']-r.mol).abs()
             r['gain']=r.RF_ae-r.TabICLv2_ae
         g=t[t.eligible].copy()
-        assert (g[A].nunique(),g[B].nunique(),len(g))==(9115,263,10046 if tag=='A' else 9115)
+        assert (g[A].nunique(),g[B].nunique(),len(g))==(9337,267,10274 if tag=='A' else 9337)
         info[tag]=(t,g,u)
         output(t,'mean_predictions_'+tag)
     return info

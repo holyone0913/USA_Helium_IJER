@@ -30,7 +30,7 @@ def dataset():
     g=d[d.eligible].copy()
     u=f('held_out_C').merge(d.drop(columns=mods+['RF_ae','TabICLv2_ae','RF_mol','TabICLv2_mol','gain','mae_gain']),on=I,validate='m:1')
     u=u.merge(read(P/'data/distance_km.csv'),on=['split',A],validate='1:1')
-    assert len(u)==98664 and len(g)==9115
+    assert len(u)==98664 and len(g)==9337
     for m in mods:u[m+'_ae']=(10**u[m]-u.mol).abs()
     u['mae_gain']=u.RF_ae-u.TabICLv2_ae
     return d,g,u

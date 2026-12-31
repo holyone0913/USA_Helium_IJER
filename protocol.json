@@ -116,7 +116,7 @@
   "output": "mean log10",
   "high_mol": 0.3,
   "top_fraction": 0.1,
-  "primary": "API10, median mol% after exact duplicate removal; mean log10 across >=5 spatial holdouts",
+  "primary": "All 9,337 API10 medians in 267 blocks. No repeat-count filter; observed range 3-21.",
   "density": "distinct wells per block: 1-9 / 10-49 / 50-99 / 100+",
   "uncertainty": "paired cluster bootstrap 5000 fixed-prediction draws, seed 20261215",
   "rf_versions": {
@@ -128,7 +128,7 @@
   "checkpoint_source": "https://huggingface.co/jingang/TabICL/resolve/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/tabicl-regressor-v2-20260212.ckpt",
   "study": "IJER: 21 mapped predictors, six geological regions; not an IJAEOG release",
   "tabicl_python": "3.10.11",
-  "minimum_holdouts": 5,
+  "minimum_holdouts": 1,
   "block_km": 100,
   "bootstrap_draws": 5000,
   "bootstrap_seed": 20261215,
@@ -147,8 +147,8 @@
     ],
     "matrix_sha256": "a447427a5104801db0a1c63f0ee7ee1dfa63542c4ee68d0bfc6b79e3814e9f46"
   },
-  "release": "v1.0.0",
-  "manuscript": "IJER (analysis frozen at v15)",
+  "release": "v1.1.0",
+  "manuscript": "IJER v21",
   "public_features": [
     "magnetic_anomaly_nT_4km",
     "magnetic_mean_100km",
@@ -177,5 +177,34 @@
     "query_batch": 8192,
     "permutation_seed": 42,
     "matrix_sha256": "b0a710ae8d8f69ff3bc3efa628ec6f1a721026677b037ca07456db327a01abee"
-  }
+  },
+  "screening": {
+    "budget": 934,
+    "hybrid_quotas": 467,
+    "hybrid_national": 467,
+    "cell_km": 50,
+    "sensitivity_km": [
+      25,
+      100
+    ]
+  },
+  "CatBoost": {
+    "iterations": 600,
+    "depth": 8,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 5.0,
+    "loss_function": "RMSE",
+    "random_seed": 42,
+    "random_strength": 0.5,
+    "thread_count": 8,
+    "verbose": false,
+    "allow_writing_files": false
+  },
+  "catboost_versions": {
+    "python": "3.12.16 (main, Dec  8 2026, 22:33:02) [MSC v.1944 64 bit (AMD64)]",
+    "catboost": "1.2.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "catboost_case": "C only: 50 spatial holdouts, random and spatial five-fold"
 }

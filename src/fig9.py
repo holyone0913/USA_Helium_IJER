@@ -1,4 +1,6 @@
-from panels_data import OUT, f
+from config import O, D
+import pandas as pd
+def f(name):return pd.read_csv(O/(name+'.csv'))
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -76,4 +78,4 @@ if __name__=='__main__':
     pool=sel[sel['case']=='C'].set_index(['model','pct']).sort_index()
     v=f('selection_repeat')
     counts=v[v['case']=='C'][['metric','pct','wins','ties','losses']].rename(columns={'wins':'TabICLv2','ties':'equal','losses':'RF'})
-    plot(pool,counts,OUT/'figures')
+    plot(pool,counts,D)

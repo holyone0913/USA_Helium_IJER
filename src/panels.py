@@ -3,8 +3,8 @@ from pathlib import Path
 import sys, os
 import numpy as np
 import pandas as pd
+from config import D
 from evaluate import ROOT, O, B, models, regions, save as out
-D=O/'figures'
 D.mkdir(parents=True,exist_ok=True)
 V=ROOT/'data/maps'
 def read(name):
@@ -187,7 +187,7 @@ def fig3():
     m.plot([rf_center,tab_center],[.614,.614],color='#52636e',lw=.82)
     for center in (rf_center, tab_center):
         arrow(center,.615,center,.562)
-    box(.002,.009,.654,.213,'Mean '+BOLD_LOG10+' prediction per well','At least 5 holdouts: 9,115 wells in 263 blocks',TEAL)
+    box(.002,.009,.654,.213,'Mean '+BOLD_LOG10+' prediction per well','All 9,337 wells in 267 blocks',TEAL)
     m.plot([rf_center,rf_center,.691,.691],[.319,.273,.273,.439],color='#52636e',lw=.75)
     m.plot([tab_center,tab_center],[.319,.273],color='#52636e',lw=.75)
     arrow(.691,.439,.732,.439);arrow(.329,.273,.329,.223)
@@ -198,12 +198,12 @@ def fig3():
     f.text(.024,(extra-.162)/H,'(d) Well selection without model refitting',size=10.6)
     m=f.add_axes([.024,.045/H,.952,(extra-.30)/H])
     m.axis('off');m.set(xlim=(0,1),ylim=(0,1))
-    box(.002,.775,.996,.221,'Same predictions for all three strategies (9,115 wells per model)',
+    box(.002,.775,.996,.221,'Same predictions for all three strategies (9,337 wells per model)',
         'Regional quotas are proportional to the number of evaluated wells in each region.',TEAL)
     specs=[
-        (.002,.287,'National ranking','Select the top 912 wells\nnationwide.'),
-        (.309,.382,'Hybrid allocation','Select 456 by regional quota, then the\ntop 456 remaining wells nationwide.'),
-        (.711,.287,'Regional allocation','Select all 912 by quota,\nranking wells within regions.')]
+        (.002,.287,'National ranking','Select the top 934 wells\nnationwide.'),
+        (.309,.382,'Hybrid allocation','Select 467 by regional quota, then the\ntop 467 remaining wells nationwide.'),
+        (.711,.287,'Regional allocation','Select all 934 by quota,\nranking wells within regions.')]
     for x,w,head,label in specs:
         box(x,.350,w,.30,head,label,DARK)
     centers=[x+w/2 for x,w,_,_ in specs]
@@ -214,7 +214,7 @@ def fig3():
         arrow(u,.724,u,.650)
         m.plot([u,u],[.35,.283],lw=.78,c='#52636e')
     arrow(.50,.284,.50,.215)
-    box(.002,.003,.996,.212,'Compare 912 selected wells per strategy',
+    box(.002,.003,.996,.212,'Compare 934 selected wells per strategy',
         'High-He wells identified, precision and number of 50 × 50 km cells with at least one hit',TEAL)
     output(f,3)
 
@@ -244,7 +244,6 @@ def fig4():
     pal=['#9e3523','#e26942','#f8a56c','#fcdabb','#b9e0d7','#65bbad','#228c80','#005c56']
     brk=[-.05,-.01,-.002,0,.002,.01,.05]
     field(a,b[b.eligible],lambda r:pal[np.searchsorted(brk,r.gain)])
-    field(a,b[~b.eligible],lambda r:'white',edge='#6a747b',hatch='////',lw=.35)
     cb=f.add_axes([.042,.089,.50,.018])
     cb.imshow([np.arange(8)],cmap=ListedColormap(pal),extent=(0,8,0,1),aspect='auto',interpolation='nearest')
     cb.set_yticks([]);cb.set_xticks(range(1,8),[simple(n) for n in brk],fontsize=8)
@@ -268,7 +267,7 @@ def fig7():
     a,c,r,s=[f.add_axes([x,y,.39,.329]) for y in [.596,.096] for x in [.097,.585]]
     t=read('Table_4').query("region=='Total'").set_index('model')
     title(a,'(a) He threshold of 0.30 mol%','y')
-    title(c,'(b) Top 10% of predicted concentrations','y')
+    title(c,'(b) Top 934 wells nationwide','y')
     for j,m in enumerate(models):
         bars=a.bar(np.arange(3)+(j-.5)*.349,t.loc[m,['TP','FP','FN']].astype(int),.33,color=cols[j])
         a.bar_label(bars,padding=1.5,fontsize=8.6,fmt=lambda z:f'{z:,.0f}')
@@ -285,9 +284,9 @@ def fig7():
         c.text(j,row.high*.54,f'{row.high} hits\n({row.high/row.chosen:.1%})',ha='center',va='center',color='white',size=9.2)
         c.text(j,950,f'{row.chosen-row.high} false positives',va='bottom',ha='center',size=8.45)
     c.set_xlim(-.52,1.52);c.set_ylim(0,1070);c.set_yticks([0,250,500,750,1000])
-    c.set_xticks([0,1],['RF\n(29 blocks)','TabICLv2\n(32 blocks)'])
+    c.set_xticks([0,1],['RF\n(31 blocks)','TabICLv2\n(33 blocks)'])
     c.set_ylabel('Selected wells')
-    title(r,'(c) Redistribution of selected wells','x')
+    title(r,'(c) Largest shifts in the Central Plains (G2)','x')
     sel=read('top_blocks')
     sel['change']=sel.TabICLv2_chosen-sel.RF_chosen
     top=sel.loc[sel.change.abs().nlargest(6).index].sort_values('change')

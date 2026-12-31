@@ -1,3 +1,3 @@
-case,split,pct,model,n,chosen,high,rate,recall,wells,hit_wells,blocks,hit_blocks
-C,pooled,10,RF,9115,912,815,0.893640350877193,0.32613045218087233,912,815,29,28
-C,pooled,10,TabICLv2,9115,912,857,0.9396929824561403,0.34293717486994796,912,857,32,30
+﻿case,split,pct,model,n,chosen,high,rate,recall,wells,hit_wells,blocks,hit_blocks
+C,pooled,10,RF,9337,934,835,0.8940042826552462,0.331086439333862,934,835,31,30
+C,pooled,10,TabICLv2,9337,934,877,0.9389721627408993,0.34773988897700236,934,877,33,31

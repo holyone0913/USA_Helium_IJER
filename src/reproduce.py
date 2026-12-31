@@ -1,4 +1,4 @@
-"""Offline verification of the frozen v15 results, no fitting or network calls."""
+"""Offline verification of the frozen v21 results, no fitting or network calls."""
 import evaluate as ev
 import numpy as np
 import pandas as pd
@@ -14,7 +14,7 @@ def compare():
             expected=expected.sort_values(['case','method','fold']).reset_index(drop=True)
             actual=actual.sort_values(['case','method','fold']).reset_index(drop=True)
         pd.testing.assert_frame_equal(expected,actual,check_dtype=False,check_exact=False,
-                                      rtol=1e-10,atol=1e-10,obj=path.name)
+                                      rtol=1e-10,atol=1e-10,check_like=True,obj=path.name)
     print('Matched',len(paths),'reference files.')
 
 def controls(g):
@@ -29,14 +29,14 @@ def controls(g):
     save(summary,'case_errors')
     mean=read('predictions/mean_predictions.csv')
     raw=read('predictions/held_out.csv')
-    for m in [*ev.models,'RF20']:
+    for m in [*ev.models,'RF20','CatBoost']:
         np.testing.assert_allclose(mean[m],raw.groupby(I)[m].mean().loc[mean[I]],rtol=0,atol=1e-12)
         np.testing.assert_allclose(10**mean[m],mean[m+'_mol'],rtol=1e-12)
-    pd.testing.assert_frame_equal(read(O/'mean_predictions_C.csv'),mean.drop(columns=['RF20','RF20_mol']),check_dtype=False,check_exact=False,rtol=1e-12,atol=1e-12)
+    pd.testing.assert_frame_equal(read(O/'mean_predictions_C.csv'),mean.drop(columns=['RF20','RF20_mol','CatBoost','CatBoost_mol','CatBoost_ae']),check_dtype=False,check_exact=False,rtol=1e-12,atol=1e-12)
     df=mean[mean.eligible]
     rows=[]
     for m in ['RF20','RF','TabICLv2']:
-        top=df.sort_values([m,I],ascending=[False,True]).head(912)
+        top=df.sort_values([m,I],ascending=[False,True]).head(934)
         for k,w in [('well',None),('block',1/df.groupby(B)[I].transform('size'))]:
             rows.append(dict(model=m,weighting=k,**ev.score(df,m,w),
                              top_hits=top.high.sum(),hit_cells_50=g.loc[g[I].isin(top.loc[top.high,I]),['x','y']].floordiv(50).drop_duplicates().shape[0]))
@@ -59,12 +59,15 @@ def main():
     save(scores[(scores['case']=='C')&(scores.scope=='density')],'Table_A1')
     save(scores[scores.scope=='national'],'Table_A3')
     display=read(O/'Table_3.csv')
+    display['scope']='national'
     for i,r in display.iterrows():
         factor=100 if r.metric in ('precision','recall') else 1
         sign=-1 if r.metric=='mae_mol_pct' else 1
         display.loc[i,['rf','tabicl']]=[r.rf*factor,r.tabicl*factor]
         display.loc[i,['delta','lower','upper']]=[r.delta*factor*sign,*sorted([r.lower*factor*sign,r.upper*factor*sign])]
     save(display.rename(columns={'delta':'gain'}),'Table_3_display')
+    import stability, three_models
+    three_models.run()
     compare()
 
 if __name__=='__main__':main()
